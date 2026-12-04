@@ -46,40 +46,24 @@ const DescriptionTextArea = ({
             placeholder="우리 셀원은..."
           />
 
-          {/* Spacer element to match the height of the toolbar */}
-          <div className="py-2" aria-hidden="true">
-            {/* Matches height of button in toolbar (1px border + 36px content height) */}
-            <div className="py-px">
-              <div className="h-9" />
-            </div>
+          <div className="px-3 py-3 text-sm text-gray-400">
+            글자수: {inputText.length} / 500
           </div>
         </div>
-
-        <div className="absolute inset-x-0 bottom-0 py-2 pl-3 pr-2">
-          {errors.description && (
-            <div className="flex justify-end mb-1">
-              <span className="text-sm text-red-500">
-                {errors.description.message}
-              </span>
-            </div>
-          )}
-          <div className="flex justify-between items-center">
-            <div>
-              <span className="text-sm text-gray-400">
-                글자수: {inputText.length} / 500
-              </span>
-            </div>
-            <div className="flex-shrink-0">
-              <button
-                type="submit"
-                disabled={data === undefined}
-                className="inline-flex items-center rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-500 disabled:bg-gray-600"
-              >
-                저장
-              </button>
-            </div>
-          </div>
-        </div>
+        {errors.description && (
+          <p className="mt-2 text-sm text-red-500" role="alert">
+            {errors.description.message}
+          </p>
+        )}
+      </div>
+      <div className="mt-8 flex justify-end pb-16">
+        <button
+          type="submit"
+          disabled={data === undefined}
+          className="inline-flex min-h-[44px] items-center justify-center rounded-md bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-blue-500 disabled:bg-gray-600"
+        >
+          저장
+        </button>
       </div>
     </div>
   )

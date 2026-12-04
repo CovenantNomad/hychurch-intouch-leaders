@@ -349,7 +349,13 @@ function EvaluationEditor({
                   </span>
                   <span className="flex items-center gap-2">
                     <span className="text-xs text-gray-500">
-                      {watch(field) ? 'On' : 'Off'}
+                      {field === 'isKeep'
+                        ? watch(field)
+                          ? '선택'
+                          : '미선택'
+                        : watch(field)
+                        ? '해당'
+                        : '미해당'}
                     </span>
                     <button
                       type="button"
