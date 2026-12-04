@@ -115,6 +115,7 @@ export const useCheckEvaluationPeriods = () => {
     isLoading,
     isActive: data?.isActive,
     seasonName: data?.seasonName,
+    newMemberCutoffDate: data?.newMemberCutoffDate,
     entryStartDate,
     entryEndDate,
     viewingStartDate,

@@ -1,3 +1,5 @@
+import { evaluationStatus } from '@/utils/evaluation'
+import { IndividualSubmissionCheckType } from '@/types/evalutation'
 import React, { useState } from 'react'
 import Skeleton from '@/components/Atoms/Skeleton'
 import { Gender } from '@/graphql/generated'
@@ -46,7 +48,8 @@ const CellEvaluationFormViewListItem = ({
             <Skeleton className="w-12 h-6 bg-gray-100 rounded-full" />
           ) : (
             <>
-              {data ? (
+              {evaluationStatus(data) ===
+              IndividualSubmissionCheckType.SAVED ? (
                 <button onClick={() => setOpen(true)}>
                   <span className="inline-flex items-center rounded-full bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-600/20">
                     열람하기
