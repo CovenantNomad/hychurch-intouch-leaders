@@ -8,6 +8,7 @@ const CellEvaluationFormEntry = () => {
     isLoading,
     isActive,
     seasonName,
+    newMemberCutoffDate,
     today,
     entryStartDate,
     entryEndDate,
@@ -34,7 +35,10 @@ const CellEvaluationFormEntry = () => {
         seasonName &&
         today.isAfter(entryStartDate) &&
         today.isBefore(entryEndDate) && (
-          <CellEvaluationFormList seasonName={seasonName} />
+          <CellEvaluationFormList
+            seasonName={seasonName}
+            newMemberCutoffDate={newMemberCutoffDate}
+          />
         )}
     </div>
   )

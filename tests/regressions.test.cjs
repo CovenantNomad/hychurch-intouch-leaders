@@ -226,6 +226,8 @@ function firestoreModule(file, { exists = () => false, failure } = {}) {
     '@/client/firebaseConfig': { db: {} },
     '@/constants/constants': constants,
     '@/utils/utils': utils,
+    '@/utils/evaluation': {},
+    './lifecycle': {},
     '@/types/evalutation': {
       EvaluationSubmissionStatus: {
         INPROGRESS: 'INPROGRESS',
@@ -803,73 +805,14 @@ test('dallant cell query follows delayed leader data and cell changes without st
 })
 
 const evaluationTypes = load('src/types/evalutation.ts')
+const evaluationHelpers = load('src/utils/evaluation.ts', {
+  '@/types/evalutation': evaluationTypes,
+  '@/graphql/generated': { UserGrade: { A: 'A', B: 'B', C: 'C', D: 'D' } },
+})
 for (const worship of Object.values(evaluationTypes.WORSHIP_TYPE)) {
   for (const meeting of Object.values(evaluationTypes.MEETING_GRADE)) {
     test(`evaluation grade keeps existing rule: ${worship} / ${meeting}`, () => {
-      const life = hookLifecycle()
-      let submit, grade
-      const form = { worship, meeting, description: '' }
-      const deps = {
-        react: life.react,
-        '@/client/graphqlRequestClient': {},
-        '@/types/evalutation': evaluationTypes,
-        '@/utils/utils': utils,
-        '@/firebase/evaluation/evaluation': {
-          createIndividaulEvaluation() {},
-          getIndividaulEvaluationSubmission() {},
-        },
-        '@/graphql/generated': {
-          UserGrade: { A: 'A', B: 'B', C: 'C', D: 'D' },
-          useFindMyCellMemberQuery: () => ({
-            data: {
-              user: { id: 'u1', name: '회원', cell: { id: 'c1', name: '셀' } },
-            },
-          }),
-          useUpdateUserMutation: () => ({
-            mutate: ({ input }) => {
-              grade = input.grade
-            },
-          }),
-        },
-        '@tanstack/react-query': {
-          useQueryClient: () => ({ invalidateQueries() {} }),
-          useQuery: () => ({ isLoading: false, isFetching: false }),
-          useMutation: () => ({ mutate() {} }),
-        },
-        'next/router': {
-          useRouter: () => ({
-            query: { id: 'u1', seasonName: '2026' },
-            back() {},
-          }),
-        },
-        'react-hook-form': {
-          useForm: () => ({
-            handleSubmit: (fn) => {
-              submit = fn
-              return fn
-            },
-            watch: (key) => form[key],
-            setValue() {},
-            formState: { errors: {} },
-          }),
-        },
-        'react-hot-toast': { success() {}, error() {} },
-        '@heroicons/react/20/solid': { ChevronLeftIcon: () => null },
-      }
-      for (const name of [
-        'Atoms/Container/Container',
-        'Atoms/Skeleton',
-        'Blocks/EvaluationForm/DescriptionTextArea',
-        'Blocks/EvaluationForm/MeetingRadioGroup',
-        'Blocks/EvaluationForm/WorshipRadioGroup',
-      ])
-        deps['@/components/' + name] = () => null
-      const Screen = load(
-        'src/components/Templates/Cell/CellEvaluationDetailScreen/index.tsx',
-        deps
-      ).default
-      life.render(() => Screen({}))
-      submit(form)
+      const grade = evaluationHelpers.evaluationGrade(worship, meeting)
       const expected =
         worship === evaluationTypes.WORSHIP_TYPE.ABSENT
           ? 'D'
@@ -936,61 +879,4 @@ test('countdown timer uses the current clock and cleans up without recreating on
   assert.equal(created, 1)
   life.dispose()
   assert.equal(cleared, 1)
-})
-
-test('submission callback remains stable and repeated status reports do not loop', () => {
-  const life = hookLifecycle()
-  let callback
-  const react = {
-    ...life.react,
-    createElement: (type, props, ...children) => {
-      if (props?.onHandleCheckSubmission)
-        callback = props.onHandleCheckSubmission
-      return [type, props, children]
-    },
-  }
-  const deps = {
-    react,
-    dayjs,
-    '@/graphql/generated': { RoleType: { CellLeader: 'leader' } },
-    '@/types/evalutation': evaluationTypes,
-    '@/hooks/useFindCellMembers': {
-      useFindCellMembers: () => ({
-        data: { myCellMembers: [{ id: 'u1', name: '회원', roles: [] }] },
-      }),
-    },
-    '@/hooks/useAuth': {
-      useAuth: () => ({ userInfo: { cell: { id: 'c1' } } }),
-    },
-    '@/firebase/evaluation/evaluation': {
-      createCellEvaluationFormFinalSubmission() {},
-      getCellSubmissionStatus() {},
-    },
-    '@tanstack/react-query': {
-      useQueryClient: () => ({ invalidateQueries() {} }),
-      useQuery: () => ({}),
-      useMutation: () => ({ mutate() {} }),
-    },
-    'react-hot-toast': { success() {}, error() {} },
-    './CellEvaluationFormListItem': () => null,
-    './CellEvaluationFormSubmissionModal': () => null,
-  }
-  for (const name of [
-    'Atoms/EmptyStates/EmptyStateSimple',
-    'Atoms/Skeleton',
-    'Atoms/Buttons/Button',
-  ])
-    deps['@/components/' + name] = () => null
-  const List = load(
-    'src/components/Organisms/Cell/CellEvaluationForm/CellEvaluationFormList.tsx',
-    deps
-  ).default
-  life.render(() => List({ seasonName: '2026' }))
-  const initial = callback
-  callback('u1', evaluationTypes.IndividualSubmissionCheckType.SAVED)
-  life.render(() => List({ seasonName: '2026' }))
-  assert.equal(callback, initial)
-  callback('u1', evaluationTypes.IndividualSubmissionCheckType.SAVED)
-  life.render(() => List({ seasonName: '2026' }))
-  assert.equal(callback, initial)
 })

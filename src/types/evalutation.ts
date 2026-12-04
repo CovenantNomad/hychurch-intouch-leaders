@@ -27,6 +27,7 @@ export enum IndividualSubmissionCheckType {
 export type EvaluationSettingType = {
   isActive: boolean
   seasonName: string
+  newMemberCutoffDate?: string
   entryPeriod: {
     from?: Timestamp
     to?: Timestamp
@@ -38,12 +39,17 @@ export type EvaluationSettingType = {
 }
 
 export type EvaluationFormInputType = {
+  isKeep: boolean
+  isNew: boolean
   worship: string
   meeting: string
   description: string
 }
 
 export type IndividualEvaluationDataType = {
+  isKeep?: boolean
+  isNew?: boolean
+  evaluationStatus?: IndividualSubmissionCheckType
   userId: string
   userName: string
   previousCellId: string
@@ -56,6 +62,10 @@ export type IndividualEvaluationDataType = {
 export type CellEvaluationSubmissionType = {
   cellId: string
   cellName?: string
+  initializedAt?: Timestamp
+  newMemberCutoffDate?: string
   submissionDate?: Timestamp
   submissionStatus: EvaluationSubmissionStatus
 }
+
+export type EvaluationMemberRecord = Partial<IndividualEvaluationDataType>

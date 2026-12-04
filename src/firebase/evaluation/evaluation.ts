@@ -1,3 +1,5 @@
+import { evaluationStatus, hasEvaluationFlags } from '@/utils/evaluation'
+import { assertEvaluationOpen } from './lifecycle'
 import { db } from '@/client/firebaseConfig'
 import { EVALUATIONFORM_COLLCTION } from '@/constants/constants'
 import {
@@ -62,12 +64,11 @@ export const getIndividaulSubmissionStatus = async ({
     if (!memberDoc.exists()) {
       return IndividualSubmissionCheckType.NOT_SUBMITTED
     } else {
-      return IndividualSubmissionCheckType.SAVED
+      return evaluationStatus(memberDoc.data())
     }
   } catch (error: unknown) {
     console.log('@getCellMeeting Error: ', error)
-    toast.error(`에러! 셀원정보를 읽어오지 못했습니다`)
-    return null
+    throw new Error(makeErrorMessage(error))
   }
 }
 
@@ -99,8 +100,7 @@ export const getCellSubmissionStatus = async ({
     }
   } catch (error: unknown) {
     console.log('@getCellMeeting Error: ', error)
-    toast.error(`에러! 셀원정보를 읽어오지 못했습니다`)
-    return null
+    throw new Error(makeErrorMessage(error))
   }
 }
 
@@ -129,14 +129,13 @@ export const getIndividaulEvaluationSubmission = async ({
     }
   } catch (error: unknown) {
     console.log('@getCellMeeting Error: ', error)
-    toast.error(`에러! 셀원정보를 읽어오지 못했습니다`)
-    return null
+    throw new Error(makeErrorMessage(error))
   }
 }
 
 // 개인별 셀원정보 제출하기
 export const createIndividaulEvaluation = async (
-  submitData: IndividualEvaluationDataType
+  submitData: IndividualEvaluationDataType & { seasonName: string }
 ) => {
   try {
     const settingRef = doc(
@@ -151,6 +150,7 @@ export const createIndividaulEvaluation = async (
         throw new Error('세팅이 설정되지 않았습니다')
       } else {
         const settingData = settingDoc.data() as EvaluationSettingType
+        assertEvaluationOpen(settingData, submitData.seasonName)
 
         const memberDocRef = doc(
           db,
@@ -168,7 +168,33 @@ export const createIndividaulEvaluation = async (
         )
         const cellDoc = await transaction.get(cellDocRef)
 
-        transaction.set(memberDocRef, submitData)
+        const oldMember = await transaction.get(memberDocRef)
+        if (
+          cellDoc.data()?.submissionStatus ===
+          EvaluationSubmissionStatus.COMPLETE
+        )
+          throw new Error('이미 최종제출되었습니다')
+        if (
+          !cellDoc.data()?.initializedAt ||
+          !hasEvaluationFlags(oldMember.data())
+        )
+          throw new Error('목록에서 셀평가서 작성을 먼저 시작해주세요')
+        if (oldMember.data()?.previousCellId !== submitData.previousCellId)
+          throw new Error(
+            '셀 정보가 변경되었습니다. 목록에서 다시 확인해주세요'
+          )
+        if (
+          evaluationStatus(submitData) !==
+            IndividualSubmissionCheckType.SAVED ||
+          !hasEvaluationFlags(submitData)
+        )
+          throw new Error('평가 입력항목을 확인해주세요')
+        const { seasonName: _seasonName, ...values } = submitData
+        transaction.set(
+          memberDocRef,
+          { ...values, evaluationStatus: IndividualSubmissionCheckType.SAVED },
+          { merge: true }
+        )
 
         if (!cellDoc.exists()) {
           transaction.set(cellDocRef, {
