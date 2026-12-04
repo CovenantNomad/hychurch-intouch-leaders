@@ -1,3 +1,4 @@
+import PageHeader from '@/components/Blocks/Headers/PageHeader'
 import React, { useState } from 'react'
 import Head from 'next/head'
 import { useRecoilValue } from 'recoil'
@@ -35,11 +36,8 @@ const AttendancePage = ({}: AttendanceProps) => {
       <Head>
         <title>출석체크 | INTOUCH CHURCH</title>
       </Head>
+      <PageHeader title="출석체크" cellName={userInfo?.cell?.name} />
       <Container>
-        <Spacer size={'h-3 lg:h-6'} />
-        <h4 className="text-2xl font-bold tracking-wide">
-          {userInfo?.cell?.name || '셀이름'}
-        </h4>
         <Spacer size={'h-4 lg:h-8'} />
         <InformationAlerts
           description={`출석체크는 매주 화요일까지 제출해주세요!\n출석체크가 완료되지 않으면 새가족 배정을 못합니다`}

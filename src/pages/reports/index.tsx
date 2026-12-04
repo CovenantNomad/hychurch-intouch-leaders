@@ -1,3 +1,4 @@
+import PageHeader from '@/components/Blocks/Headers/PageHeader'
 //components
 import Spacer from '@/components/Atoms/Spacer'
 import { stateUserInfo } from '@/stores/stateUserInfo'
@@ -18,10 +19,7 @@ const Reports = ({}: ReportsProps) => {
         <title>셀보고서 | INTOUCH CHURCH</title>
       </Head>
 
-      <Spacer size={'h-2 lg:h-6'} />
-      <h4 className="text-2xl font-bold tracking-wide px-4 md:px-6 lg:px-8">
-        {userInfo?.cell?.name || '셀이름'}
-      </h4>
+      <PageHeader title="셀보고서" cellName={userInfo?.cell?.name} />
       <Spacer size={'h-6'} />
     </Layout>
   )

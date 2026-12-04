@@ -1,3 +1,4 @@
+import PageHeader from '@/components/Blocks/Headers/PageHeader'
 import React from 'react'
 import Head from 'next/head'
 //components
@@ -34,10 +35,7 @@ const DallantPage = () => {
         <title>달란트관리 | INTOUCH CHURCH</title>
       </Head>
 
-      <Spacer size={'h-2 lg:h-6'} />
-      <h4 className="text-2xl font-bold tracking-wide px-4 md:px-6 lg:px-8">
-        {userInfo?.cell?.name || '셀이름'}
-      </h4>
+      <PageHeader title="달란트통장" cellName={userInfo?.cell?.name} />
       <Spacer size={'h-6'} />
       <div className="relative pl-4">
         <GridMenu

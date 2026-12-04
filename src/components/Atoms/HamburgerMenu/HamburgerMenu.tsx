@@ -13,7 +13,7 @@ const HamburgerMenu = ({ isOpen, setIsOpen }: HamburgerMenuProps) => {
     >
       <span
         className={`block w-6 h-[1px] rounded-full bg-black mb-[6px] transition-all ${
-          isOpen && 'delay-[400] translate-y-[7px]'
+          isOpen && '[transition-delay:400ms] translate-y-[7px]'
         }`}
       ></span>
       <span
@@ -23,7 +23,7 @@ const HamburgerMenu = ({ isOpen, setIsOpen }: HamburgerMenuProps) => {
       ></span>
       <span
         className={`block w-6 h-[1px] rounded-full bg-black ${
-          isOpen && 'delay-[400] rotate-90 -translate-y-[7px]'
+          isOpen && '[transition-delay:400ms] rotate-90 -translate-y-[7px]'
         }`}
       ></span>
     </div>
