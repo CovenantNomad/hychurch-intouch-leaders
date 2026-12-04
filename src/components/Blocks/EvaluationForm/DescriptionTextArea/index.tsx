@@ -60,7 +60,7 @@ const DescriptionTextArea = ({
         <button
           type="submit"
           disabled={data === undefined}
-          className="inline-flex min-h-[44px] items-center justify-center rounded-md bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-blue-500 disabled:bg-gray-600"
+          className="inline-flex min-h-[44px] w-full items-center justify-center rounded-md bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-blue-500 disabled:bg-gray-600 md:w-40"
         >
           저장
         </button>
