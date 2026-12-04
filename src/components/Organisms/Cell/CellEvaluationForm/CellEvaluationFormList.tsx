@@ -206,7 +206,7 @@ export default function CellEvaluationFormList({
       </div>
       <div className="mt-4 flex gap-4 text-sm">
         <span className="text-purple-700">
-          킵 선택 {ids.filter((id) => records.data[id]?.isKeep).length}명
+          킵셀원 {ids.filter((id) => records.data[id]?.isKeep).length}명
         </span>
         <span className="text-green-700">
           새가족 {ids.filter((id) => records.data[id]?.isNew).length}명

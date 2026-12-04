@@ -642,7 +642,7 @@ test('list shows exact keep/new counts and prevents finalizing placeholders or a
       ])
     ),
   })
-  assert.ok(textContent(f.tree).includes('킵 선택 3명'))
+  assert.ok(textContent(f.tree).includes('킵셀원 3명'))
   assert.ok(textContent(f.tree).includes('새가족 0명'))
   assert.equal(
     findNode(
