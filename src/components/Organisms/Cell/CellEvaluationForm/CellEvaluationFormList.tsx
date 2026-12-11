@@ -15,6 +15,8 @@ import {
 } from '@/types/evalutation'
 import {
   evaluationCutoff,
+  isExcludedEvaluationCell,
+  excludedEvaluationMessage,
   evaluationStatus,
   formatEvaluationSeason,
   hasEvaluationFlags,
@@ -34,6 +36,7 @@ export default function CellEvaluationFormList({
   const queryClient = useQueryClient()
   const { userInfo } = useAuth()
   const cellId = userInfo?.cell?.id
+  const excluded = isExcludedEvaluationCell(cellId)
   const roster = useFindCellMembers()
   const members = (roster.data?.myCellMembers ?? [])
     .filter((m) => !m.roles.includes(RoleType.CellLeader))
@@ -43,12 +46,12 @@ export default function CellEvaluationFormList({
   const status = useQuery({
     queryKey: ['getCellSubmissionStatus', seasonName, cellId],
     queryFn: () => getCellSubmissionStatus({ seasonName, cellId: cellId! }),
-    enabled: !!cellId,
+    enabled: !!cellId && !excluded,
   })
   const records = useQuery({
     queryKey: ['evaluationRoster', seasonName, cellId, ids],
     queryFn: () => getEvaluationRoster(seasonName, ids),
-    enabled: !!cellId && !!roster.data,
+    enabled: !!cellId && !excluded && !!roster.data,
   })
   const refresh = async () => {
     await Promise.all([
@@ -77,6 +80,15 @@ export default function CellEvaluationFormList({
     },
     onError: (error: Error) => toast.error(error.message),
   })
+  if (excluded)
+    return (
+      <section
+        role="status"
+        className="mt-7 rounded-lg bg-gray-50 p-6 text-sm text-gray-600"
+      >
+        {excludedEvaluationMessage}
+      </section>
+    )
   if (!cellId || roster.isLoading || status.isLoading || records.isLoading)
     return <p role="status">셀원정보를 불러오는 중입니다.</p>
   if (
