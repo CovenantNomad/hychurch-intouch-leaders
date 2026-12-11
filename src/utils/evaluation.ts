@@ -6,6 +6,14 @@ import {
   WORSHIP_TYPE,
 } from '@/types/evalutation'
 
+// 새가족셀 39·60, 블레싱셀 47, 새싹셀 44는 일반 셀평가 대상이 아닙니다.
+const excludedEvaluationCellIds = new Set(['39', '60', '47', '44'])
+export const isExcludedEvaluationCell = (
+  cellId: string | number | null | undefined
+) => excludedEvaluationCellIds.has(String(cellId ?? '').trim())
+export const excludedEvaluationMessage =
+  '새가족셀·블레싱셀·새싹셀은 셀평가서 작성 대상이 아닙니다.'
+
 export const formatEvaluationSeason = (season: string) =>
   season
     .replace(/^(\d{4})FIRST(?:HALF)?$/, '$1 상반기')

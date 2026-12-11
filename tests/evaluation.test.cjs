@@ -557,6 +557,7 @@ test('detail keeps all three original input components and saves flags alongside
 })
 
 function listFixture({
+  cellId = '14',
   initialized = false,
   records = {},
   empty = false,
@@ -582,7 +583,7 @@ function listFixture({
         useFindCellMembers: () => ({ data: { myCellMembers: members } }),
       },
       '@/hooks/useAuth': {
-        useAuth: () => ({ userInfo: { cell: { id: '14', name: '우리셀' } } }),
+        useAuth: () => ({ userInfo: { cell: { id: cellId, name: '우리셀' } } }),
       },
       '@tanstack/react-query': {
         useQueryClient: () => ({ invalidateQueries() {} }),
@@ -659,4 +660,28 @@ test('list shows exact keep/new counts and prevents finalizing placeholders or a
   const failed = listFixture({ error: true })
   assert.ok(findNode(failed.tree, (n) => n.props?.role === 'alert'))
   assert.equal(failed.calls.length, 0)
+})
+
+test('special cells cannot create evaluation member documents or show a start button', async () => {
+  for (const cellId of ['39', '60', '47', '44']) {
+    const f = fixture({ queryFailure: 'must not reach API' })
+    const before = JSON.stringify(Array.from(f.data))
+    await assert.rejects(
+      f.lifecycle.initializeEvaluation({ ...initializeInput, cellId }),
+      /작성 대상이 아닙니다/
+    )
+    assert.equal(JSON.stringify(Array.from(f.data)), before)
+    assert.equal(f.commits.length, 0)
+    for (const initialized of [false, true]) {
+      const ui = listFixture({ cellId, initialized })
+      assert.ok(textContent(ui.tree).includes('작성 대상이 아닙니다'))
+      assert.equal(
+        findNode(ui.tree, (n) => n.type === 'button'),
+        null
+      )
+      assert.equal(ui.calls.length, 0)
+    }
+  }
+  assert.equal(helpers.isExcludedEvaluationCell(47), true)
+  assert.equal(helpers.isExcludedEvaluationCell('14'), false)
 })

@@ -13,6 +13,8 @@ import {
 } from '@/types/evalutation'
 import {
   detectNewMember,
+  isExcludedEvaluationCell,
+  excludedEvaluationMessage,
   evaluationCutoff,
   evaluationStatus,
   hasEvaluationFlags,
@@ -73,6 +75,8 @@ export async function initializeEvaluation({
   cellName: string
   members: { id: string; name: string }[]
 }) {
+  if (isExcludedEvaluationCell(cellId))
+    throw new Error(excludedEvaluationMessage)
   if (
     !members.length ||
     new Set(members.map((m) => m.id)).size !== members.length
